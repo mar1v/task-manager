@@ -1,20 +1,19 @@
 import { isAddModalOpenAtom } from "@/features/task-filter/model/filterAtoms";
 import { useAtom } from "jotai";
 import { useState } from "react";
+import { useCreateTaskMutation } from "../hooks";
 
-interface AddTaskFormProps {
-  onAdd: (title: string) => void;
-  isLoading?: boolean;
-}
-
-export function AddTaskForm({ onAdd, isLoading }: AddTaskFormProps) {
+export function AddTaskForm() {
   const [isOpen, setIsOpen] = useAtom(isAddModalOpenAtom);
   const [title, setTitle] = useState("");
+
+  const { mutate: createTask, isPending: isCreating } = useCreateTaskMutation();
 
   const handleSubmit = () => {
     const trimmed = title.trim();
     if (!trimmed) return;
-    onAdd(trimmed);
+
+    createTask({ title: trimmed, completed: false, userId: 1 });
     setTitle("");
     setIsOpen(false);
   };
@@ -70,12 +69,12 @@ export function AddTaskForm({ onAdd, isLoading }: AddTaskFormProps) {
           </button>
           <button
             onClick={handleSubmit}
-            disabled={!title.trim() || isLoading}
+            disabled={!title.trim() || isCreating}
             className="px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg
               hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed
               transition-colors"
           >
-            {isLoading ? "Saving..." : "Add task"}
+            {isCreating ? "Saving..." : "Add task"}
           </button>
         </div>
       </div>

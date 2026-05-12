@@ -5,23 +5,22 @@ import {
   isAddModalOpenAtom,
   searchAtom,
 } from "@/features/task-filter";
-import { AddTaskForm, useTasks } from "@/features/task-mutations";
+import { AddTaskForm } from "@/features/task-mutations";
+import {
+  useDeleteTaskMutation,
+  useTasksQuery,
+  useToggleTaskMutation,
+} from "@/features/task-mutations/hooks";
+
 import { Spinner } from "@/shared/ui/Spinner";
 import { useAtomValue, useSetAtom } from "jotai";
 
 export function DashboardPage() {
-  const {
-    tasks,
-    isLoading,
-    isError,
-    error,
-    createTask,
-    toggleTask,
-    deleteTask,
-    isCreating,
-    deletingId,
-    togglingId,
-  } = useTasks();
+  const { data: tasks = [], isLoading, isError, error } = useTasksQuery();
+
+  const { mutate: toggleTask, variables: togglingVars } =
+    useToggleTaskMutation();
+  const { mutate: deleteTask, variables: deletingId } = useDeleteTaskMutation();
 
   const filter = useAtomValue(filterAtom);
   const search = useAtomValue(searchAtom);
@@ -31,10 +30,12 @@ export function DashboardPage() {
     const matchesSearch = task.title
       .toLowerCase()
       .includes(search.toLowerCase());
+
     const matchesFilter =
       filter === "all" ||
       (filter === "done" && task.completed) ||
       (filter === "pending" && !task.completed);
+
     return matchesSearch && matchesFilter;
   });
 
@@ -133,10 +134,12 @@ export function DashboardPage() {
                   <TaskCard
                     key={task.id}
                     task={task}
-                    onToggle={(id) => toggleTask(id, !task.completed)}
+                    onToggle={() =>
+                      toggleTask({ id: task.id, completed: !task.completed })
+                    }
                     onDelete={deleteTask}
                     isDeleting={deletingId === task.id}
-                    isToggling={togglingId === task.id}
+                    isToggling={togglingVars?.id === task.id}
                   />
                 ))}
               </div>
@@ -149,7 +152,8 @@ export function DashboardPage() {
         )}
       </div>
 
-      <AddTaskForm onAdd={createTask} isLoading={isCreating} />
+      {/* Тепер без пропсів */}
+      <AddTaskForm />
     </div>
   );
 }
