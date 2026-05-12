@@ -70,7 +70,7 @@ npm run dev
 
 ## Demo
 
-https://task-manager.vercel.app
+https://task-manager-five-sandy-71.vercel.app/
 
 ## Стек
 
