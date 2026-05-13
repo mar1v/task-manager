@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Task } from "../model/types";
 
 interface TaskCardProps {
@@ -6,6 +7,10 @@ interface TaskCardProps {
   onDelete: (id: number) => void;
   isDeleting?: boolean;
   isToggling?: boolean;
+  onUpdate: (args: {
+    id: number;
+    dto: { title?: string; completed?: boolean };
+  }) => void;
 }
 
 export function TaskCard({
@@ -14,7 +19,23 @@ export function TaskCard({
   onDelete,
   isDeleting,
   isToggling,
+  onUpdate,
 }: TaskCardProps) {
+  const [isEdiditg, setIsEditing] = useState(false);
+  const [editValue, setEditValue] = useState(task.title);
+
+  const handleEdit = () => {
+    const trimmed = editValue.trim();
+
+    if (!trimmed || trimmed === task.title) {
+      setIsEditing(false);
+      setEditValue(task.title);
+      return;
+    }
+
+    onUpdate({ id: task.id, dto: { title: trimmed } });
+    setIsEditing(false);
+  };
   return (
     <div
       className={`
@@ -54,13 +75,44 @@ export function TaskCard({
           </svg>
         )}
       </button>
-
+      <button
+        onClick={() => {
+          setEditValue(task.title);
+          setIsEditing(true);
+        }}
+        className="bg-black text-white p-2 rounded"
+      ></button>
+      {isEdiditg ? (
+        <input
+          type="text"
+          value={editValue}
+          onChange={(e) => setEditValue(e.target.value)}
+          onBlur={handleEdit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              handleEdit();
+            } else if (e.key === "Escape") {
+              setIsEditing(false);
+              setEditValue(task.title);
+            }
+          }}
+          autoFocus
+          className="flex-1 border-b border-gray-300 focus:border-green-400 focus:outline-none transition-colors"
+        />
+      ) : (
+        <span
+          onDoubleClick={() => {
+            setEditValue(task.title);
+            setIsEditing(true);
+          }}
+          className={`flex-1 text-sm ${task.completed ? "line-through text-gray-400" : "text-gray-800"}`}
+        ></span>
+      )}
       <span
         className={`flex-1 text-sm ${task.completed ? "line-through text-gray-400" : "text-gray-800"}`}
       >
         {task.title}
       </span>
-
       <span
         className={`
           text-xs px-2 py-0.5 rounded-full font-medium

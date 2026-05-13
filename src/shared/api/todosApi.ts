@@ -32,5 +32,5 @@ export const todosApi = {
     }),
 
   delete: (id: number): Promise<void> =>
-    apiFetch<void>(`/todos/${id}`, { method: "DELETE" }),
+    apiFetch<void>(`/todos-broken/${id}`, { method: "DELETE" }),
 };

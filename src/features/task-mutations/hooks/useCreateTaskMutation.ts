@@ -16,8 +16,10 @@ export function useCreateTaskMutation() {
         queryKeys.tasks.list(),
       );
 
+      const tempId = Date.now();
+
       const optimisticTask: Task = {
-        id: Date.now(),
+        id: tempId,
         ...dto,
       };
 
@@ -26,7 +28,7 @@ export function useCreateTaskMutation() {
         ...old,
       ]);
 
-      return { previousTasks };
+      return { previousTasks, tempId };
     },
 
     onError: (_err, _dto, context) => {
@@ -35,10 +37,12 @@ export function useCreateTaskMutation() {
       }
     },
 
-    onSuccess: (created) => {
-      queryClient.setQueryData<Task[]>(queryKeys.tasks.list(), (old = []) =>
-        old.map((t) => (t.id === created.id ? created : t)),
-      );
+    onSuccess: (created, _dto, context) => {
+      queryClient.setQueryData<Task[]>(queryKeys.tasks.list(), (old = []) => {
+        console.log(old);
+        console.log(created);
+        return old.map((t) => (t.id === context.tempId ? created : t));
+      });
     },
   });
 }

@@ -10,6 +10,7 @@ import {
   useDeleteTaskMutation,
   useTasksQuery,
   useToggleTaskMutation,
+  useUpdateMutation,
 } from "@/features/task-mutations/hooks";
 
 import { Spinner } from "@/shared/ui/Spinner";
@@ -21,6 +22,8 @@ export function DashboardPage() {
   const { mutate: toggleTask, variables: togglingVars } =
     useToggleTaskMutation();
   const { mutate: deleteTask, variables: deletingId } = useDeleteTaskMutation();
+
+  const { mutate: updateTask, variables: updatingVars } = useUpdateMutation();
 
   const filter = useAtomValue(filterAtom);
   const search = useAtomValue(searchAtom);
@@ -138,6 +141,7 @@ export function DashboardPage() {
                       toggleTask({ id: task.id, completed: !task.completed })
                     }
                     onDelete={deleteTask}
+                    onUpdate={updateTask}
                     isDeleting={deletingId === task.id}
                     isToggling={togglingVars?.id === task.id}
                   />
